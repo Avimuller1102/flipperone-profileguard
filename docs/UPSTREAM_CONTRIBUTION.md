@@ -10,6 +10,25 @@
 | AM-12 | not reachable on a device (every stock carries all eight account files); `8c9ffc7` makes the profile win on that path |
 | AM-10 | fixed by rafaetri in #4, merged as `438ada7` |
 
+### Second contribution: names in the send dump (December 2026)
+
+On 2026-11-30 upstream rewrote how migrate-profile and check-profile read `btrfs receive --dump`
+(`8812ff9`, Yury-MonZon): names with a space, a backslash or non-ASCII bytes used to be dropped
+from an update. The new `DUMP_AWK` had no test.
+
+- `upstream-proposal/tests/dump-names.sh`: 21 checks of `dump_fields` and `dump_path`, on lines
+  taken from real btrfs-progs 6.6.3 output (directory shortened). Passes on `dev@8812ff9` with
+  dash, bash and BusyBox sh × mawk, gawk, one-true-awk and BusyBox awk; fails on the revision
+  before `8812ff9`; catches four deliberately broken decoders. shellcheck clean with `-x`.
+- `upstream-proposal/tools/make-dump-names.sh`: regenerates those lines on a throwaway
+  loop-mounted btrfs image (root needed; touches no existing filesystem).
+- Checked beyond the test: all 118 paths the decoder recovers from that dump match the real names
+  on disk byte for byte, with all four awks.
+- Open question, not encoded as a failure: a name holding a newline decodes correctly, but
+  migrate-profile's classification is line-based, so `C <path>` splits in two and the file is not
+  carried (its first half is a path that does not exist, which merge_one skips). Verified by running
+  migrate-profile:252-289 verbatim on the real dump.
+
 Sections below are the plan and the texts as prepared before posting. They are kept for the
 record. The issue comment as posted used fully qualified references
 (`flipperdevices/flipperos-btrfs-tools#4`, `#5`) so the links resolve from the other repository.
