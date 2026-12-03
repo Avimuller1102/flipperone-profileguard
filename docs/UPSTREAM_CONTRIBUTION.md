@@ -29,6 +29,23 @@ from an update. The new `DUMP_AWK` had no test.
   carried (its first half is a path that does not exist, which merge_one skips). Verified by running
   migrate-profile:252-289 verbatim on the real dump.
 
+### Third contribution: a refused MCU state stops boot-profile (December 2026)
+
+`9c238c8` (2026-11-30) added `mcu_state` to `scripts/boot-profile`, meant to ignore a kernel that
+refuses the new `cpustate` values. boot-profile runs under `set -eu` and the loop ended on
+`[ -w "$_f" ] && echo ... > "$_f"`: when the write fails, the echo is the last command of the AND
+list, so errexit exits the shell there, silently, after the filesystems are unmounted and before
+`kexec -e` or the SIGQUIT to init.
+
+- Reproduced with dash, bash and BusyBox sh, using `/dev/full` as a file that is writable but
+  refuses the write; the three call sites (lines 432, 811, 942 at `8812ff9`) are in errexit context.
+- Fix: `[ -w "$_f" ] || continue; echo ... 2>/dev/null || true`. Refused write, accepted write
+  (the state still lands) and no MCU driver all carry on in the three shells; `sh -n` passes;
+  no new shellcheck findings.
+- Not affected: the systemd units of flipperone-linux-build-scripts `7f9bdda`, which only fail the
+  unit; kexec.target and soft-reboot.target merely want them.
+- Not run on a device.
+
 Sections below are the plan and the texts as prepared before posting. They are kept for the
 record. The issue comment as posted used fully qualified references
 (`flipperdevices/flipperos-btrfs-tools#4`, `#5`) so the links resolve from the other repository.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documented a proposed one-line fix for `boot-profile`'s `mcu_state` under `set -e`.
+
 - Proposed upstream test `tests/dump-names.sh` for `DUMP_AWK` (send-dump name decoding, upstream
   `8812ff9`) and its fixture generator `upstream-proposal/tools/make-dump-names.sh`.
 
