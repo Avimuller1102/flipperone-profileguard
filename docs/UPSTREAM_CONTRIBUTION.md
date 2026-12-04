@@ -46,6 +46,28 @@ list, so errexit exits the shell there, silently, after the filesystems are unmo
   unit; kexec.target and soft-reboot.target merely want them.
 - Not run on a device.
 
+### Fourth contribution: moved and removed directories in migrate-profile (December 2026)
+
+`btrfs send` moves a directory with a single `rename` and lists nothing under it, and removes one
+by first renaming it to an orphan name (`o<ino>-<gen>-0`) and unlinking its files there.
+migrate-profile drops orphan paths and treats each named path on its own, so:
+
+- the files a user left alone in a directory they renamed or moved never reach the updated profile,
+  and the directory reappears at its old name with the new build's files;
+- a directory the user deleted with `rm -rf` comes back after the update (`delete_one` only removes
+  a directory that ends up empty).
+
+The tool reports "everything merged cleanly". Reproduced end to end with the real migrate-profile
+(upstream `dev@8812ff9`) on a loop-mounted btrfs: `upstream-proposal/tools/repro-moved-dirs.sh`
+(6 FAIL before, 7/7 PASS after). Fix: before classification, expand each `rename` whose source
+is a directory in the ancestor (old paths -> deleted) or whose destination is a directory in src
+(new paths -> changed), through the same noise filter and `path_differs`. Twelve scenarios compared
+before and after: the six with moved or removed directories change as intended, the six others
+(file edit, file delete, file rename, rename and back, new directory, no change) are byte-identical;
+a directory named `';touch PWNED;$(touch PWNED)\`touch PWNED\`` is carried and runs nothing.
+No new shellcheck findings. Not run through update-profile's package replay (`--no-packages`)
+or on a device.
+
 Sections below are the plan and the texts as prepared before posting. They are kept for the
 record. The issue comment as posted used fully qualified references
 (`flipperdevices/flipperos-btrfs-tools#4`, `#5`) so the links resolve from the other repository.

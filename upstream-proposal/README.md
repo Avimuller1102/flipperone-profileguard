@@ -4,6 +4,7 @@
 |---|---|---|
 | `tests/accountdb-merge.sh` | `libs/flipper-accountdb.awk` | merged upstream as `8cc73fe` |
 | `tests/dump-names.sh` | `DUMP_AWK` in `libs/flipper-btrfs.sh` | proposed |
+| `tools/repro-moved-dirs.sh` | migrate-profile and moved or removed directories | stays here |
 | `tools/make-dump-names.sh` | regenerates the dump lines `dump-names.sh` quotes | stays here |
 
 

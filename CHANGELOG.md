@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `upstream-proposal/tools/repro-moved-dirs.sh`: reproduces migrate-profile losing moved directories' contents and restoring removed ones.
+
 - Documented a proposed one-line fix for `boot-profile`'s `mcu_state` under `set -e`.
 
 - Proposed upstream test `tests/dump-names.sh` for `DUMP_AWK` (send-dump name decoding, upstream
